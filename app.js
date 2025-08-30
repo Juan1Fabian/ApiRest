@@ -17,7 +17,7 @@ const handDbError = (res, error) => {
 //GET (consulta)
 app.get('/vehiculos', async (req, res) => {
   try {
-   const rows = await pool.query('SELECT * FROM vehiculos');
+   const [rows] = await pool.query('SELECT * FROM vehiculos');
    res.status(200).json(rows);
   } catch (error) {
     handDbError(res, error);
@@ -90,6 +90,20 @@ app.delete('/vehiculos/:id', async (req, res) => {
     handDbError(res, error);
   }
   });
+
+//GET (consulta por placa)
+app.get('/vehiculos/placa/:placa', async (req, res) => {
+  const {placa} = req.params;
+  try {
+    const [rows] = await pool.query('SELECT * FROM vehiculos WHERE placa=?', [placa]);
+    if(rows.length === 0){
+      return res.status(404).json({succes: false, mesassage: 'Vehiculo no encontrado' });
+    }
+    return res.status(200).json({succes: true, data: rows[0] });
+  } catch (error) {
+    handDbError(res, error);
+  }
+});
 
 //Inicar servidor
 app.listen(port, () => {
